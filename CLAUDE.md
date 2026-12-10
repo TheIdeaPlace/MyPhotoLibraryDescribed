@@ -1,6 +1,6 @@
 # My Photo Library Described
 
-A screen-reader-friendly photo library app, built as two separate apps that should **work the same wherever the platform allows**. "My Photo Library Described" is the name for now (Kelly, 13 Oct; it was "Photo Finder", and the repo moved to TheIdeaPlace/MyPhotoLibraryDescribed). It may change again, so the display name lives in one place per app (#34). Before 0.2.0, the identifiers people can see move to the current name too, without moving anyone's data (Kelly, 14 Oct: never released; Windows in #187, the Mac's asked for in #13): the package ID `TheIdeaPlace.MyPhotoLibraryDescribed`, the bundle ID `net.theideaplace.MyPhotoLibraryDescribed`, the data folders (`%LOCALAPPDATA%\My Photo Library Described`, `~/Library/Application Support/My Photo Library Described`), the `MyPhotoLibraryDescribed.appinstaller` and `MyPhotoLibraryDescribed_<version>.msixbundle` file names, and the `CN=My Photo Library Described Development` publisher of unsigned builds. After a release, changing any of these needs a migration. Code names keep `PhotoFinder` on purpose: the namespaces, folders, projects, executables and the photofinder-ai alias. Leave those out of any find-and-replace.
+A screen-reader-friendly photo library app, built as two separate apps that should **work the same wherever the platform allows**. "My Photo Library Described" is the name for now (Kelly, 13 Oct; it was "Photo Finder", and the repo moved to TheIdeaPlace/MyPhotoLibraryDescribed). It may change again, so the display name lives in one place per app (#34). The identifiers people can see moved to this name before the first release, 0.2.0 (Windows in #187, the Mac in #13), and are now fixed: the package ID `TheIdeaPlace.MyPhotoLibraryDescribed`, the bundle ID `net.theideaplace.MyPhotoLibraryDescribed`, the data folders (`%LOCALAPPDATA%\My Photo Library Described`, `~/Library/Application Support/My Photo Library Described`), the `MyPhotoLibraryDescribed.appinstaller` and `MyPhotoLibraryDescribed_<version>.msixbundle` file names, and the `CN=My Photo Library Described Development` publisher of unsigned builds. Changing any of these now needs a migration that keeps people's data and updates working. Code names keep `PhotoFinder` on purpose: the namespaces, folders, projects, executables and the photofinder-ai alias. Leave those out of any find-and-replace.
 
 - **Mac:** `PhotoFinder/` (SwiftUI, PhotoKit, Apple Intelligence), tests in `PhotoFinderTests/`, project generated from `project.yml` by XcodeGen.
 - **Windows:** `windows/` (WPF, .NET, Windows AI through the packaged `PhotoFinderAI` helper). See `windows/README.md`.
@@ -23,7 +23,7 @@ Work is usually split between a Claude Code session on Kelly's Mac (the **Mac se
 
 ## Branches, PRs and merging
 
-- Work on a branch, never directly on `main`. Open a PR to `main` with `Closes #N` for the issues it finishes. Kelly merges routine PRs once CI is green.
+- Work on a branch, never directly on `main`. Open a PR to `main` with `Closes #N` for the issues it finishes. Merge it yourself (squash) once CI is green and the review's findings are fixed; a PR touching the macOS 27 code also needs the Mac's Xcode 27 build first (below).
 - Commit and PR titles are one plain sentence about the change as a user would see it, with the PR number appended on merge, for example `Gallery names the photo only; status bar in the F6 loop (Windows and Mac) (#10)`. Prefix with `Mac:` or `Windows:` when only one app changes.
 - Pull before starting work. The other session may have merged since you last looked.
 
@@ -51,7 +51,7 @@ Windows AI only works from the packaged helper on a Copilot+ PC, so tests use fa
 
 One tag releases both apps (Kelly, 13 Oct). Both carry one version: `windows/VERSION` and `MARKETING_VERSION` in `project.yml` must match.
 
-1. Raise both versions in a PR and merge it. The first public release is 0.2.0.
+1. Raise both versions in a PR and merge it.
 2. Push the tag `v<version>` on a commit on main. `.github/workflows/release.yml` checks the versions match the tag, then builds the Windows installer, signs it with Azure Artifact Signing and attaches it to a **draft** GitHub release: `MyPhotoLibraryDescribed.appinstaller`, the bundle and the Windows App Runtime packages, at the top level. The draft's notes are `docs/release-notes/v<version>.md`, so edit that file, not the draft. Windows installs and updates from `releases/latest/download/`.
 3. On Kelly's Mac (Xcode 27, which GitHub's runners don't have), check out the tag and run `scripts/release-mac.sh --publish`. It builds, signs, notarizes and staples the DMG, and attaches it to the same draft. It refuses unless the tag is checked out and the draft already has the Windows files.
 4. Kelly says go, and the draft is published. Never publish a release without `MyPhotoLibraryDescribed.appinstaller`: the latest release is where every Windows copy looks for its updates. The signing environment `azure-signing` only accepts `v*` tags.
